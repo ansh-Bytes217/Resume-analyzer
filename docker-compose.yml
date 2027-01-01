@@ -1,0 +1,65 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: resume-portal-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+    build:
+      context: ./ai-service
+    container_name: resume-portal-ai
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - BERT_MODEL=bert-base-uncased
+      - ST_MODEL=all-MiniLM-L6-v2
+      - SCORING_MODE=hybrid
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface
+
+  backend:
+    build:
+      context: ./backend
+    container_name: resume-portal-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/resume_analyzer
+      - AI_SERVICE_URL=http://ai-service:5001
+      - JWT_SECRET=change-this-super-secret-jwt-key-in-production
+      - CLIENT_ORIGIN=http://localhost:4200
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: resume-portal-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+  huggingface_cache:

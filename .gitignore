@@ -1,0 +1,22 @@
+# Dependencies & virtual environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment & secrets
+.env
+backend/.env
+ai-service/.env
+
+# Uploads & build artifacts
+backend/uploads/*
+!backend/uploads/.gitkeep
+frontend/dist/
+frontend/.angular/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
