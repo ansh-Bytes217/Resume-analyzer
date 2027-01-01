@@ -15,6 +15,7 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 frontend/dist/
 frontend/.angular/
+.vercel/
 
 # Logs & OS files
 *.log
